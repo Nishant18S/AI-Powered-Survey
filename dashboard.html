@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Survey Analytics Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #f5f7fa 0%, #e4efe9 100%);
+      min-height: 100vh;
+      color: #2c3e50;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2rem;
+      padding: 1.5rem;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+    }
+
+    h1 {
+      color: #2c3e50;
+      margin-bottom: 0.5rem;
+      font-size: 2.2rem;
+    }
+
+    .subtitle {
+      color: #7f8c8d;
+      font-size: 1.1rem;
+    }
+
+    .dashboard-card {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .card-title {
+      font-size: 1.4rem;
+      color: #3498db;
+      margin-bottom: 1.5rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 2px solid #f1f2f6;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .card-title i {
+      font-size: 1.2rem;
+    }
+
+    .input-group {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 1.5rem;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      padding: 14px 16px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 16px;
+      transition: all 0.3s ease;
+    }
+
+    input[type="text"]:focus {
+      outline: none;
+      border-color: #3498db;
+      box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 14px 24px;
+      background: linear-gradient(to right, #3498db, #2980b9);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    .btn:hover {
+      background: linear-gradient(to right, #2980b9, #3498db);
+      transform: translateY(-2px);
+      box-shadow: 0 7px 10px rgba(0, 0, 0, 0.15);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn-load {
+      background: linear-gradient(to right, #2ecc71, #27ae60);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .stat-card {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+      padding: 1.5rem;
+      text-align: center;
+      transition: transform 0.3s ease;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-5px);
+    }
+
+    .stat-value {
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: #3498db;
+      margin: 0.5rem 0;
+    }
+
+    .stat-label {
+      color: #7f8c8d;
+      font-size: 1rem;
+    }
+
+    .chart-container {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .chart-title {
+      font-size: 1.2rem;
+      color: #2c3e50;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .questions-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+      gap: 2rem;
+    }
+
+    .question-card {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .question-text {
+      font-weight: 600;
+      margin-bottom: 1rem;
+      color: #2c3e50;
+      font-size: 1.1rem;
+    }
+
+    .loader {
+      display: none;
+      width: 24px;
+      height: 24px;
+      border: 3px solid rgba(255, 255, 255, 0.3);
+      border-top: 3px solid white;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin-left: 10px;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .notification {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      padding: 15px 25px;
+      border-radius: 8px;
+      color: white;
+      font-weight: 500;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+      transform: translateX(100%);
+      opacity: 0;
+      transition: all 0.3s ease;
+      z-index: 1000;
+    }
+
+    .notification.success {
+      background: linear-gradient(to right, #2ecc71, #27ae60);
+      transform: translateX(0);
+      opacity: 1;
+    }
+
+    .notification.error {
+      background: linear-gradient(to right, #e74c3c, #c0392b);
+      transform: translateX(0);
+      opacity: 1;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 3rem;
+      color: #7f8c8d;
+    }
+
+    .empty-state i {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+      color: #bdc3c7;
+    }
+
+    @media (max-width: 768px) {
+      .questions-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .input-group {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Survey Analytics Dashboard</h1>
+      <p class="subtitle">Gain insights from your survey responses</p>
+    </header>
+
+    <div class="dashboard-card">
+      <h2 class="card-title"><i class="fas fa-chart-line"></i> Load Survey Data</h2>
+      <div class="input-group">
+        <input type="text" id="surveyId" placeholder="Enter Survey ID (e.g., SURV-1234)">
+        <button id="loadAnalyticsBtn" class="btn btn-load">
+          <i class="fas fa-cloud-download-alt"></i> Load Analytics
+          <div class="loader" id="loadLoader"></div>
+        </button>
+      </div>
+    </div>
+
+    <div id="dashboardContent" style="display: none;">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <i class="fas fa-users stat-icon"></i>
+          <div class="stat-value" id="totalResponses">0</div>
+          <div class="stat-label">Total Responses</div>
+        </div>
+        <div class="stat-card">
+          <i class="fas fa-map-marker-alt stat-icon"></i>
+          <div class="stat-value" id="stateCount">0</div>
+          <div class="stat-label">States Represented</div>
+        </div>
+        <div class="stat-card">
+          <i class="fas fa-question-circle stat-icon"></i>
+          <div class="stat-value" id="questionCount">0</div>
+          <div class="stat-label">Questions</div>
+        </div>
+      </div>
+
+      <div class="chart-container">
+        <h3 class="chart-title"><i class="fas fa-map"></i> Responses by State</h3>
+        <canvas id="stateChart" height="100"></canvas>
+      </div>
+
+      <h2 class="card-title"><i class="fas fa-question"></i> Question Analytics</h2>
+      <div id="questionsContainer" class="questions-grid"></div>
+    </div>
+
+    <div id="emptyState" class="empty-state">
+      <i class="fas fa-chart-pie"></i>
+      <h3>No Survey Data Loaded</h3>
+      <p>Enter a Survey ID and click "Load Analytics" to view insights</p>
+    </div>
+  </div>
+
+  <script>
+    // API Base URL - replace with your actual API base URL
+    const API_BASE = "http://localhost:5000";
+
+    // DOM Elements
+    const loadBtn = document.getElementById("loadAnalyticsBtn");
+    const dashboardContent = document.getElementById("dashboardContent");
+    const emptyState = document.getElementById("emptyState");
+
+    if (loadBtn) {
+      loadBtn.addEventListener("click", async () => {
+        const surveyId = document.getElementById("surveyId").value;
+        if (!surveyId) {
+          showNotification('Please enter a Survey ID', 'error');
+          return;
+        }
+
+        // Show loading indicator
+        const loadLoader = document.getElementById('loadLoader');
+        loadLoader.style.display = 'inline-block';
+        loadBtn.disabled = true;
+
+        try {
+          // Fetch analytics
+          const analyticsRes = await fetch(`${API_BASE}/survey/${surveyId}/analytics`);
+          if (!analyticsRes.ok) {
+            throw new Error('Failed to fetch analytics');
+          }
+          const analytics = await analyticsRes.json();
+
+          // Update total responses
+          document.getElementById("totalResponses").innerText = analytics.totalResponses;
+          document.getElementById("stateCount").innerText = Object.keys(analytics.stateCount).length;
+
+          // State Chart
+          const ctxState = document.getElementById("stateChart").getContext("2d");
+          if (window.stateChartInstance) {
+            window.stateChartInstance.destroy();
+          }
+          window.stateChartInstance = new Chart(ctxState, {
+            type: "bar",
+            data: {
+              labels: Object.keys(analytics.stateCount),
+              datasets: [
+                {
+                  label: "Responses per State",
+                  data: Object.values(analytics.stateCount),
+                  backgroundColor: "rgba(54, 162, 235, 0.7)",
+                  borderColor: "rgba(54, 162, 235, 1)",
+                  borderWidth: 1
+                },
+              ],
+            },
+            options: {
+              responsive: true,
+              plugins: {
+                legend: {
+                  position: 'top',
+                },
+                title: {
+                  display: true,
+                  text: 'Responses by State'
+                }
+              },
+              scales: {
+                y: {
+                  beginAtZero: true,
+                  title: {
+                    display: true,
+                    text: 'Number of Responses'
+                  }
+                },
+                x: {
+                  title: {
+                    display: true,
+                    text: 'States'
+                  }
+                }
+              }
+            }
+          });
+
+          // Fetch survey + responses
+          const [surveyRes, respRes] = await Promise.all([
+            fetch(`${API_BASE}/survey/${surveyId}`),
+            fetch(`${API_BASE}/survey/${surveyId}/responses`)
+          ]);
+
+          if (!surveyRes.ok || !respRes.ok) {
+            throw new Error('Failed to fetch survey data');
+          }
+
+          const survey = await surveyRes.json();
+          const responses = await respRes.json();
+
+          document.getElementById("questionCount").innerText = survey.questions.length;
+
+          const container = document.getElementById("questionsContainer");
+          container.innerHTML = "";
+
+          survey.questions.forEach((q, idx) => {
+            const answers = responses
+              .map((r) => {
+                const ans = r.answers.find((a) => a.questionId == idx.toString());
+                return ans ? ans.answer : null;
+              })
+              .filter((a) => a);
+
+            const chartId = `qChart${idx}`;
+            const questionEl = document.createElement('div');
+            questionEl.className = 'question-card';
+            
+            questionEl.innerHTML = `
+              <div class="question-text">Q${idx + 1}: ${q.text}</div>
+              <canvas id="${chartId}" height="${q.type === 'mcq' ? '150' : '200'}"></canvas>
+            `;
+            
+            container.appendChild(questionEl);
+
+            const ctxQ = document.getElementById(chartId).getContext("2d");
+
+            if (q.type === "mcq") {
+              const counts = {};
+              answers.forEach((a) => {
+                counts[a] = (counts[a] || 0) + 1;
+              });
+
+              new Chart(ctxQ, {
+                type: "pie",
+                data: {
+                  labels: Object.keys(counts),
+                  datasets: [
+                    {
+                      data: Object.values(counts),
+                      backgroundColor: [
+                        "#FF6384", "#36A2EB", "#FFCE56", "#4BC0C0", 
+                        "#9966FF", "#FF9F40", "#FF6384", "#C9CBCF"
+                      ],
+                    },
+                  ],
+                },
+                options: {
+                  responsive: true,
+                  plugins: {
+                    legend: {
+                      position: 'right',
+                    },
+                    title: {
+                      display: true,
+                      text: `Response Distribution`
+                    }
+                  }
+                }
+              });
+            } else {
+              // For text responses, show the most frequent answers
+              const textCounts = {};
+              answers.forEach((a) => {
+                textCounts[a] = (textCounts[a] || 0) + 1;
+              });
+              
+              // Sort by frequency and take top 10
+              const sortedEntries = Object.entries(textCounts)
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 10);
+              
+              const topLabels = sortedEntries.map(entry => {
+                // Truncate long text responses
+                return entry[0].length > 20 ? entry[0].substring(0, 20) + '...' : entry[0];
+              });
+              const topData = sortedEntries.map(entry => entry[1]);
+
+              new Chart(ctxQ, {
+                type: "bar",
+                data: {
+                  labels: topLabels,
+                  datasets: [
+                    {
+                      label: "Frequency",
+                      data: topData,
+                      backgroundColor: "rgba(255,99,132,0.7)",
+                    },
+                  ],
+                },
+                options: {
+                  indexAxis: "y",
+                  responsive: true,
+                  plugins: {
+                    title: {
+                      display: true,
+                      text: 'Top 10 Responses'
+                    }
+                  },
+                  scales: {
+                    x: {
+                      beginAtZero: true,
+                      title: {
+                        display: true,
+                        text: 'Number of Responses'
+                      }
+                    }
+                  }
+                }
+              });
+            }
+          });
+
+          // Show the dashboard content
+          dashboardContent.style.display = 'block';
+          emptyState.style.display = 'none';
+          
+          showNotification('Survey data loaded successfully!', 'success');
+          
+        } catch (error) {
+          console.error('Error loading analytics:', error);
+          showNotification('Error loading survey data. Please check the ID and try again.', 'error');
+        } finally {
+          loadLoader.style.display = 'none';
+          loadBtn.disabled = false;
+        }
+      });
+    }
+
+    function showNotification(message, type) {
+      const notification = document.createElement('div');
+      notification.className = `notification ${type}`;
+      notification.textContent = message;
+      document.body.appendChild(notification);
+      
+      // Remove notification after 3 seconds
+      setTimeout(() => {
+        notification.style.opacity = '0';
+        notification.style.transform = 'translateX(100%)';
+        setTimeout(() => {
+          document.body.removeChild(notification);
+        }, 300);
+      }, 3000);
+    }
+  </script>
+</body>
+</html>

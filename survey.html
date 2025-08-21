@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Professional Survey System</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #f5f7fa 0%, #e4efe9 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem;
+      color: #2c3e50;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+
+    header h1 {
+      font-size: 2.5rem;
+      color: #2c3e50;
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+    }
+
+    header p {
+      color: #7f8c8d;
+      font-size: 1.1rem;
+    }
+
+    .card {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+      padding: 2rem;
+      margin-bottom: 2rem;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.12);
+    }
+
+    .card-title {
+      font-size: 1.4rem;
+      color: #3498db;
+      margin-bottom: 1.5rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 2px solid #f1f2f6;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .card-title i {
+      font-size: 1.2rem;
+    }
+
+    .input-group {
+      margin-bottom: 1.5rem;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 500;
+      color: #34495e;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 14px 16px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 16px;
+      transition: all 0.3s ease;
+    }
+
+    input[type="text"]:focus {
+      outline: none;
+      border-color: #3498db;
+      box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 14px 24px;
+      background: linear-gradient(to right, #3498db, #2980b9);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    .btn:hover {
+      background: linear-gradient(to right, #2980b9, #3498db);
+      transform: translateY(-2px);
+      box-shadow: 0 7px 10px rgba(0, 0, 0, 0.15);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn-load {
+      background: linear-gradient(to right, #2ecc71, #27ae60);
+    }
+
+    .btn-submit {
+      background: linear-gradient(to right, #9b59b6, #8e44ad);
+      width: 100%;
+      margin-top: 1.5rem;
+    }
+
+    #surveyForm {
+      display: none;
+    }
+
+    .question {
+      background: #f9f9f9;
+      border-radius: 10px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      border-left: 4px solid #3498db;
+    }
+
+    .question p {
+      font-weight: 500;
+      margin-bottom: 1rem;
+      color: #2c3e50;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .radio-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .radio-group input[type="radio"] {
+      width: 18px;
+      height: 18px;
+    }
+
+    .radio-group label {
+      margin-bottom: 0;
+      font-weight: normal;
+      cursor: pointer;
+    }
+
+    .text-answer {
+      width: 100%;
+      padding: 14px 16px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 16px;
+      transition: all 0.3s ease;
+    }
+
+    .text-answer:focus {
+      outline: none;
+      border-color: #3498db;
+      box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+    }
+
+    .state-input {
+      margin-top: 2rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid #eee;
+    }
+
+    .loader {
+      display: none;
+      width: 24px;
+      height: 24px;
+      border: 3px solid rgba(255, 255, 255, 0.3);
+      border-top: 3px solid white;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin-left: 10px;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .notification {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      padding: 15px 25px;
+      border-radius: 8px;
+      color: white;
+      font-weight: 500;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+      transform: translateX(100%);
+      opacity: 0;
+      transition: all 0.3s ease;
+      z-index: 1000;
+    }
+
+    .notification.success {
+      background: linear-gradient(to right, #2ecc71, #27ae60);
+      transform: translateX(0);
+      opacity: 1;
+    }
+
+    .notification.error {
+      background: linear-gradient(to right, #e74c3c, #c0392b);
+      transform: translateX(0);
+      opacity: 1;
+    }
+
+    @media (max-width: 768px) {
+      body {
+        padding: 1.5rem;
+      }
+      
+      .card {
+        padding: 1.5rem;
+      }
+      
+      header h1 {
+        font-size: 2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Professional Survey System</h1>
+      <p>Share your feedback through our interactive survey platform</p>
+    </header>
+
+    <div class="card">
+      <h2 class="card-title"><i class="fas fa-search"></i> Find Your Survey</h2>
+      <div class="input-group">
+        <label for="surveyId">Enter Survey ID</label>
+        <input type="text" id="surveyId" placeholder="e.g., SURV-1234-5678">
+      </div>
+      <button class="btn btn-load" onclick="loadSurvey()">
+        <i class="fas fa-cloud-download-alt"></i> Load Survey
+        <div class="loader" id="loadLoader"></div>
+      </button>
+    </div>
+
+    <form id="surveyForm" class="card">
+      <h2 class="card-title"><i class="fas fa-edit"></i> Survey Questions</h2>
+      <div id="questions"></div>
+
+      <div class="state-input">
+        <div class="input-group">
+          <label for="state">Your State</label>
+          <input type="text" name="state" placeholder="Enter your state" required>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-submit">
+        <i class="fas fa-paper-plane"></i> Submit Response
+        <div class="loader" id="submitLoader"></div>
+      </button>
+    </form>
+  </div>
+
+  <script>
+    // Store the survey data in a variable accessible to both functions
+    let currentSurvey = null;
+
+    async function loadSurvey() {
+      const surveyId = document.getElementById("surveyId").value;
+      if (!surveyId) {
+        showNotification('Please enter a Survey ID', 'error');
+        return;
+      }
+
+      // Show loading indicator
+      const loadLoader = document.getElementById('loadLoader');
+      const loadButton = document.querySelector('.btn-load');
+      loadLoader.style.display = 'inline-block';
+      loadButton.disabled = true;
+
+      try {
+        const res = await fetch(`http://localhost:5000/survey/${surveyId}`);
+        if (!res.ok) {
+          throw new Error('Survey not found');
+        }
+        
+        currentSurvey = await res.json();
+        const qDiv = document.getElementById("questions");
+        qDiv.innerHTML = "";
+        
+        currentSurvey.questions.forEach((q, i) => {
+          const questionEl = document.createElement('div');
+          questionEl.className = 'question';
+          
+          let html = `<p>Q${i+1}: ${q.text}</p>`;
+          
+          if (q.type === "mcq") {
+            html += '<div class="options">';
+            q.options.forEach(opt => {
+              html += `
+                <div class="radio-group">
+                  <input type="radio" id="q${i}_${opt}" name="q${i}" value="${opt}" required>
+                  <label for="q${i}_${opt}">${opt}</label>
+                </div>
+              `;
+            });
+            html += '</div>';
+          } else {
+            html += `<input type="text" name="q${i}" class="text-answer" required>`;
+          }
+          
+          questionEl.innerHTML = html;
+          qDiv.appendChild(questionEl);
+        });
+
+        document.getElementById("surveyForm").style.display = "block";
+        showNotification('Survey loaded successfully!', 'success');
+        
+      } catch (error) {
+        console.error('Error loading survey:', error);
+        showNotification('Error loading survey. Please check the ID and try again.', 'error');
+      } finally {
+        loadLoader.style.display = 'none';
+        loadButton.disabled = false;
+      }
+    }
+
+    // Set up form submission handler when the page loads
+    document.addEventListener('DOMContentLoaded', function() {
+      document.getElementById("surveyForm").addEventListener("submit", async function(e) {
+        e.preventDefault();
+        
+        if (!currentSurvey) {
+          showNotification('Please load a survey first', 'error');
+          return;
+        }
+        
+        // Show loading indicator
+        const submitLoader = document.getElementById('submitLoader');
+        const submitButton = document.querySelector('.btn-submit');
+        submitLoader.style.display = 'inline-block';
+        submitButton.disabled = true;
+        
+        try {
+          const surveyId = document.getElementById("surveyId").value;
+          const state = e.target.state.value;
+          const answers = currentSurvey.questions.map((q, i) => {
+            const el = document.querySelector(`[name=q${i}]:checked`) || document.querySelector(`[name=q${i}]`);
+            return { questionId: i.toString(), answer: el.value };
+          });
+
+          const resp = await fetch(`http://localhost:5000/survey/${surveyId}/response`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ state, answers })
+          });
+
+          if (!resp.ok) {
+            throw new Error('Submission failed');
+          }
+
+          const data = await resp.json();
+          showNotification('Response submitted successfully!', 'success');
+          
+          // Reset form after successful submission
+          document.getElementById("surveyForm").reset();
+          document.getElementById("surveyForm").style.display = "none";
+          
+        } catch (error) {
+          console.error('Error submitting response:', error);
+          showNotification('Error submitting response. Please try again.', 'error');
+        } finally {
+          submitLoader.style.display = 'none';
+          submitButton.disabled = false;
+        }
+      });
+    });
+
+    function showNotification(message, type) {
+      const notification = document.createElement('div');
+      notification.className = `notification ${type}`;
+      notification.textContent = message;
+      document.body.appendChild(notification);
+      
+      // Remove notification after 3 seconds
+      setTimeout(() => {
+        notification.style.opacity = '0';
+        notification.style.transform = 'translateX(100%)';
+        setTimeout(() => {
+          document.body.removeChild(notification);
+        }, 300);
+      }, 3000);
+    }
+  </script>
+</body>
+</html>
